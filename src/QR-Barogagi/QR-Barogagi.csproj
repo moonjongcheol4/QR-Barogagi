@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+
+    <AssemblyName>QR-Barogagi</AssemblyName>
+    <RootNamespace>QrBarogagi</RootNamespace>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+
+    <Product>QR 바로 가기</Product>
+    <AssemblyTitle>QR 바로 가기</AssemblyTitle>
+    <Description>QR 코드 이미지에서 링크를 읽어 바로 열어 주는 프로그램</Description>
+    <Company>moonjongcheol4</Company>
+    <Copyright>MIT License</Copyright>
+    <Version>1.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+
+    <!-- 작은 exe 하나로 만들기 위한 설정 -->
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Deterministic>true</Deterministic>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- QR 인식 라이브러리 (Apache 2.0 라이선스, 무료 재배포 가능) -->
+    <PackageReference Include="ZXing.Net" Version="0.16.10" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- zxing.dll을 exe 안에 포함시켜 파일 하나로 실행되게 한다 -->
+    <EmbeddedResource Include="$(PkgZXing_Net)\lib\net48\zxing.dll" LogicalName="zxing.dll" Visible="false" />
+  </ItemGroup>
+
+</Project>

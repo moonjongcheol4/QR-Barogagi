@@ -1,0 +1,12 @@
+# 빌드 결과물
+bin/
+obj/
+build-output/
+dist/
+
+# 편집기 임시 파일
+.vs/
+*.user
+*.suo
+Thumbs.db
+Desktop.ini
