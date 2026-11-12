@@ -44,7 +44,7 @@ namespace QrBarogagi
             AutoScaleMode = AutoScaleMode.Dpi;
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(820, 660);
-            MinimumSize = new Size(700, 600);
+            MinimumSize = new Size(700, 640);
             KeyPreview = true;
             AllowDrop = true;
             DoubleBuffered = true;
@@ -58,14 +58,61 @@ namespace QrBarogagi
 
         // ================= 화면 구성 =================
 
+        // 탭: 0 = QR 읽기, 1 = QR 만들기
+        private Button _tabRead, _tabMake;
+        private Panel _readerPage;
+        private MakerPanel _makerPage;
+        private int _activeTab;
+
         private void BuildUi()
         {
+            // 전체 틀: [탭 머리] / [내용]
+            var shell = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 2,
+                BackColor = Color.White,
+                Margin = Padding.Empty,
+            };
+            shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            shell.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            shell.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            Controls.Add(shell);
+
+            var tabBar = new FlowLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                Padding = new Padding(18, 12, 18, 0),
+                Margin = Padding.Empty,
+                BackColor = Color.White,
+            };
+            _tabRead = MakeTabButton("QR 읽기");
+            _tabMake = MakeTabButton("QR 만들기");
+            _tabRead.Click += (s, e) => SelectTab(0);
+            _tabMake.Click += (s, e) => SelectTab(1);
+            tabBar.Controls.Add(_tabRead);
+            tabBar.Controls.Add(_tabMake);
+            shell.Controls.Add(tabBar, 0, 0);
+
+            var content = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Margin = Padding.Empty };
+            shell.Controls.Add(content, 0, 1);
+
+            _readerPage = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
+            _makerPage = new MakerPanel { Dock = DockStyle.Fill, Visible = false };
+            content.Controls.Add(_readerPage);
+            content.Controls.Add(_makerPage);
+
+            // ---- [QR 읽기] 페이지 (기존 화면 그대로) ----
             var root = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
                 RowCount = 5,
-                Padding = new Padding(18, 16, 18, 10),
+                Padding = new Padding(18, 12, 18, 10),
                 BackColor = Color.White,
             };
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
@@ -74,7 +121,8 @@ namespace QrBarogagi
             root.RowStyles.Add(new RowStyle(SizeType.AutoSize));         // 결과 제목
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));    // 결과 목록
             root.RowStyles.Add(new RowStyle(SizeType.AutoSize));         // 상태 표시줄
-            Controls.Add(root);
+            _readerPage.Controls.Add(root);
+            UpdateTabStyles();
 
             // --- 입력 영역 ---
             _dropZone = new Panel
@@ -191,11 +239,12 @@ namespace QrBarogagi
             {
                 Dock = DockStyle.Fill,
                 AutoSize = true,
-                ColumnCount = 2,
+                ColumnCount = 3,
                 Margin = Padding.Empty,
                 BackColor = Color.White,
             };
             statusRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            statusRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             statusRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             _statusLabel = new Label
             {
@@ -217,9 +266,33 @@ namespace QrBarogagi
                 Margin = new Padding(12, 4, 0, 0),
                 Anchor = AnchorStyles.Right,
             };
+            var versionLabel = new Label
+            {
+                AutoSize = true,
+                Text = "v" + AppVersion,
+                Font = Theme.Small,
+                ForeColor = Theme.TextMuted,
+                Margin = new Padding(12, 4, 0, 0),
+                Anchor = AnchorStyles.Right,
+            };
             statusRow.Controls.Add(_statusLabel, 0, 0);
             statusRow.Controls.Add(_privacyLabel, 1, 0);
+            statusRow.Controls.Add(versionLabel, 2, 0);
             root.Controls.Add(statusRow, 0, 4);
+        }
+
+        /// <summary>프로그램 버전 (csproj의 Version 값). 예: 1.1.0</summary>
+        public static string AppVersion
+        {
+            get
+            {
+                try
+                {
+                    var v = System.Diagnostics.FileVersionInfo.GetVersionInfo(typeof(MainForm).Assembly.Location);
+                    return v.FileMajorPart + "." + v.FileMinorPart + "." + v.FileBuildPart;
+                }
+                catch { return "?"; }
+            }
         }
 
         private Label _privacyLabel;
@@ -229,6 +302,62 @@ namespace QrBarogagi
             base.OnResize(e);
             // 창이 좁을 때는 상태 문구가 잘리지 않도록 개인정보 안내를 숨긴다
             if (_privacyLabel != null) _privacyLabel.Visible = ClientSize.Width >= 800;
+        }
+
+        private static Button MakeTabButton(string text)
+        {
+            var b = new Button
+            {
+                Text = text,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(22, 8, 22, 8),
+                MinimumSize = new Size(170, 46),
+                FlatStyle = FlatStyle.Flat,
+                Font = Theme.Header,
+                Cursor = Cursors.Hand,
+                UseVisualStyleBackColor = false,
+                Margin = new Padding(0, 0, 8, 0),
+                TabStop = false,
+            };
+            b.FlatAppearance.BorderSize = 1;
+            return b;
+        }
+
+        private void SelectTab(int index)
+        {
+            _activeTab = index;
+            _readerPage.Visible = index == 0;
+            _makerPage.Visible = index == 1;
+            UpdateTabStyles();
+            if (index == 1) _makerPage.FocusInput();
+            else ActiveControl = null;
+        }
+
+        private void UpdateTabStyles()
+        {
+            StyleTab(_tabRead, _activeTab == 0);
+            StyleTab(_tabMake, _activeTab == 1);
+        }
+
+        private static void StyleTab(Button b, bool selected)
+        {
+            if (selected)
+            {
+                b.BackColor = Theme.Accent;
+                b.ForeColor = Color.White;
+                b.FlatAppearance.BorderColor = Theme.Accent;
+                b.FlatAppearance.MouseOverBackColor = Theme.Accent;
+                b.FlatAppearance.MouseDownBackColor = Theme.Accent;
+            }
+            else
+            {
+                b.BackColor = Color.White;
+                b.ForeColor = Theme.Accent;
+                b.FlatAppearance.BorderColor = Theme.AccentBorder;
+                b.FlatAppearance.MouseOverBackColor = Theme.AccentLight;
+                b.FlatAppearance.MouseDownBackColor = Theme.AccentHover;
+            }
         }
 
         private void DropZone_Paint(object sender, PaintEventArgs e)
@@ -282,15 +411,19 @@ namespace QrBarogagi
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            if (keyData == (Keys.Control | Keys.V) || keyData == (Keys.Shift | Keys.Insert))
+            // [QR 읽기] 탭에서만 가로챈다. [QR 만들기] 탭에서는 입력칸에 글자를 붙여넣어야 하므로 그대로 둔다.
+            if (_activeTab == 0)
             {
-                PasteFromClipboard();
-                return true;
-            }
-            if (keyData == (Keys.Control | Keys.O))
-            {
-                ChooseFiles();
-                return true;
+                if (keyData == (Keys.Control | Keys.V) || keyData == (Keys.Shift | Keys.Insert))
+                {
+                    PasteFromClipboard();
+                    return true;
+                }
+                if (keyData == (Keys.Control | Keys.O))
+                {
+                    ChooseFiles();
+                    return true;
+                }
             }
             return base.ProcessCmdKey(ref msg, keyData);
         }
@@ -330,6 +463,7 @@ namespace QrBarogagi
             _dragOver = false;
             _dropZone.Invalidate();
             Activate();
+            if (_activeTab != 0) SelectTab(0); // 그림을 떨어뜨리면 읽기 탭으로
 
             if (e.Data.GetDataPresent(DataFormats.FileDrop))
             {

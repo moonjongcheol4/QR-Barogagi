@@ -89,7 +89,7 @@ namespace QrBarogagi.SmokeTest
 
             steps.Enqueue(() =>
             {
-                form.Size = new Size(700, 600);
+                form.Size = new Size(700, 640);
             });
             steps.Enqueue(() =>
             {
@@ -150,6 +150,115 @@ namespace QrBarogagi.SmokeTest
                 var list = cards();
                 Console.WriteLine("status: " + status());
                 if (list.Count > 5) Report(CardText(list[0]).Contains("forms.gle") && CardText(list[0]).Contains("붙여넣기"), "클립보드 붙여넣기 → forms.gle 카드");
+            });
+
+            // ===== QR 만들기 =====
+            steps.Enqueue(() =>
+            {
+                // 엔진: 만들기 → 다시 읽기 왕복
+                var cases = new[]
+                {
+                    "https://www.moe.go.kr/main.do?s=moe",
+                    "안녕하세요 선생님! 학급 안내문입니다. 11월 셋째 주 수요일 체험학습 안내",
+                    "https://ko.wikipedia.org/wiki/큐싱",
+                    "https://example.com/very/long/path/" + new string('a', 300) + "?q=" + new string('1', 100),
+                    QrMaker.BuildWifi("School-Guest", "password1234", QrMaker.WifiWpa, false),
+                    QrMaker.BuildWifi("교무실 Wi-Fi;2층", "p:a;s,s\"w\\d", QrMaker.WifiWpa, false),
+                };
+                foreach (var c in cases)
+                {
+                    foreach (var size in new[] { 256, 512, 1024 })
+                    {
+                        var r = QrMaker.Render(c, size, size == 512 ? "설문 참여" : null);
+                        bool ok = r.Image != null && QrMaker.Verify(r.Image, c);
+                        Report(ok, "만들기→읽기 왕복 " + size + "px: " + (c.Length > 40 ? c.Substring(0, 40) + "…" : c));
+                        if (r.Image != null) r.Image.Dispose();
+                    }
+                }
+                var tooLong = QrMaker.Render(new string('가', 1200), 512, null);
+                Report(tooLong.Image == null && tooLong.Error != null && tooLong.Error.Contains("너무 길"), "너무 긴 내용 → 안내 문구");
+                Report(QrMaker.SuggestFileName("https://forms.gle/abc123", false, null) == "QR_forms.gle_abc123.png", "파일 이름 제안(링크)");
+                Report(QrMaker.SuggestFileName("x", true, "School Guest") == "QR_와이파이_School_Guest.png", "파일 이름 제안(와이파이)");
+            });
+
+            var makerField = t.GetField("_makerPage", Priv);
+            var selectTab = t.GetMethod("SelectTab", Priv);
+            Func<MakerPanel> maker = () => (MakerPanel)makerField.GetValue(form);
+            Func<string, object> mk = name => typeof(MakerPanel).GetField(name, Priv).GetValue(maker());
+
+            steps.Enqueue(() =>
+            {
+                selectTab.Invoke(form, new object[] { 1 });
+                Report(maker().Visible, "[QR 만들기] 탭 전환");
+                ((TextBox)mk("_txtContent")).Text = "https://ko.wikipedia.org/wiki/큐싱";
+            });
+            steps.Enqueue(() =>
+            {
+                var status = ((Label)mk("_lblStatus")).Text;
+                var img = (Bitmap)mk("_current");
+                Report(status.Contains("정상 작동 확인"), "링크 입력 → ✔ 정상 작동 확인 (" + status + ")");
+                Report(img != null && img.Width == 512 && img.Height == 512, "기본 크기 512px");
+                Snapshot(form, "06_maker_link.png");
+                try
+                {
+                    ((Button)mk("_btnCopy")).PerformClick();
+                    var data = Clipboard.GetDataObject();
+                    bool hasBmp = data != null && data.GetDataPresent(DataFormats.Bitmap);
+                    bool hasPng = data != null && data.GetDataPresent("PNG");
+                    Report(hasBmp && hasPng, "이미지로 복사: 클립보드에 Bitmap + PNG 형식 (" + hasBmp + "/" + hasPng + ")");
+                    using (var clip = Clipboard.GetImage())
+                    {
+                        var read = clip == null ? new System.Collections.Generic.List<string>() : QrDecoder.Decode(new Bitmap(clip));
+                        Report(read.Count == 1 && read[0] == "https://ko.wikipedia.org/wiki/큐싱", "클립보드의 그림을 다시 읽으면 같은 링크");
+                    }
+                }
+                catch (Exception ex) { Console.WriteLine("   (클립보드 사용 불가, 건너뜀: " + ex.Message + ")"); }
+            });
+            steps.Enqueue(() =>
+            {
+                ((RadioButton)mk("_rbWifi")).Checked = true;
+                ((TextBox)mk("_txtSsid")).Text = "School-Guest";
+                ((TextBox)mk("_txtPass")).Text = "password1234";
+                ((TextBox)mk("_txtCaption")).Text = "교무실 와이파이";
+                ((RadioButton)mk("_rbLarge")).Checked = true;
+            });
+            steps.Enqueue(() =>
+            {
+                var status = ((Label)mk("_lblStatus")).Text;
+                var img = (Bitmap)mk("_current");
+                Report(status.Contains("정상 작동 확인"), "와이파이 + 설명 글 + 크게 → ✔ (" + status + ")");
+                Report(img != null && img.Width == 1024 && img.Height > 1024, "1024px + 설명 글 영역 (" + (img == null ? "null" : img.Width + "x" + img.Height) + ")");
+                if (img != null)
+                {
+                    var read = QrDecoder.Decode(new Bitmap(img));
+                    Report(read.Count == 1 && read[0] == "WIFI:T:WPA;S:School-Guest;P:password1234;;", "와이파이 QR 내용 형식");
+                }
+                Snapshot(form, "07_maker_wifi.png");
+                ((TextBox)mk("_txtPass")).Text = "";
+            });
+            steps.Enqueue(() =>
+            {
+                var status = ((Label)mk("_lblStatus")).Text;
+                Report(status.Contains("비밀번호"), "비밀번호 비우면 안내 (" + status + ")");
+                ((RadioButton)mk("_rbLink")).Checked = true;
+                ((TextBox)mk("_txtContent")).Text = new string('가', 1200);
+            });
+            steps.Enqueue(() =>
+            {
+                var status = ((Label)mk("_lblStatus")).Text;
+                Report(status.Contains("너무 길"), "너무 긴 글자 → 안내 (" + status + ")");
+                Report(!((Button)mk("_btnCopy")).Enabled, "만들 수 없을 때 복사 버튼 비활성");
+                selectTab.Invoke(form, new object[] { 0 });
+                Report(!maker().Visible && cards().Count >= 0, "[QR 읽기] 탭으로 복귀");
+                int before = cards().Count;
+                enqueueFiles.Invoke(form, new object[] { new[] { img("06_korean_path.png") } });
+                form.Tag = before;
+            });
+            steps.Enqueue(() =>
+            {
+                int before = (int)form.Tag;
+                Report(cards().Count == before + 1 && CardText(cards()[0]).Contains("ko.wikipedia.org"), "탭 전환 뒤에도 QR 읽기 정상");
+                form.Tag = null;
             });
 
             // 화면 캡처 버튼 (잠금 화면이면 실패 안내가 떠야 함)
