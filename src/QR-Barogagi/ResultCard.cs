@@ -24,6 +24,7 @@ namespace QrBarogagi
             Padding = new Padding(16, 12, 16, 12);
             Margin = new Padding(0, 0, 0, 10);
             DoubleBuffered = true;
+            ResizeRedraw = true;
 
             _layout = new TableLayoutPanel
             {

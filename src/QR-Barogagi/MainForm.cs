@@ -125,16 +125,13 @@ namespace QrBarogagi
             UpdateTabStyles();
 
             // --- 입력 영역 ---
-            _dropZone = new Panel
+            _dropZone = new CanvasPanel
             {
                 Dock = DockStyle.Fill,
                 Margin = new Padding(0, 0, 0, 12),
                 BackColor = Color.White,
                 Cursor = Cursors.Hand,
             };
-            typeof(Panel).GetProperty("DoubleBuffered",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
-                ?.SetValue(_dropZone, true, null);
             _dropZone.Paint += DropZone_Paint;
             _dropZone.Resize += (s, e) => CenterDropLabels();
             _dropZone.Click += (s, e) => ChooseFiles();
