@@ -29,7 +29,7 @@ namespace QrBarogagi
 
         public MakerPanel()
         {
-            BackColor = Color.White;
+            BackColor = Theme.Background;
             Font = Theme.Body;
             ForeColor = Theme.TextMain;
             DoubleBuffered = true;
@@ -59,7 +59,7 @@ namespace QrBarogagi
                 ColumnCount = 2,
                 RowCount = 1,
                 Padding = new Padding(18, 12, 18, 10),
-                BackColor = Color.White,
+                BackColor = Theme.Background,
             };
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             root.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -71,14 +71,14 @@ namespace QrBarogagi
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                BackColor = Color.White,
+                BackColor = Theme.Background,
                 Margin = new Padding(0, 0, 18, 0),
             };
             left.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             root.Controls.Add(left, 0, 0);
 
             // 종류 선택
-            var typeRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true, Margin = new Padding(0, 0, 0, 10), BackColor = Color.White };
+            var typeRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true, Margin = new Padding(0, 0, 0, 10), BackColor = Theme.Background };
             _rbLink = MakeRadio("링크 또는 글자", true);
             _rbWifi = MakeRadio("와이파이 (찍으면 바로 연결)", false);
             _rbLink.CheckedChanged += (s, e) => { UpdateModeVisibility(); Schedule(); };
@@ -87,7 +87,7 @@ namespace QrBarogagi
             AddRow(left, typeRow);
 
             // 링크/글자 입력
-            _linkGroup = new Panel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Top, Margin = Padding.Empty, BackColor = Color.White };
+            _linkGroup = new Panel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Top, Margin = Padding.Empty, BackColor = Theme.Background };
             var linkTable = MakeStack();
             _txtContent = new TextBox
             {
@@ -97,9 +97,12 @@ namespace QrBarogagi
                 ScrollBars = ScrollBars.Vertical,
                 AcceptsReturn = true,
                 BorderStyle = BorderStyle.FixedSingle,
+                BackColor = Theme.SurfaceHigh,
+                ForeColor = Theme.TextMain,
                 Dock = DockStyle.Top,
                 Margin = new Padding(0, 4, 0, 4),
             };
+            Theme.UseDarkScrollBars(_txtContent);
             _txtContent.TextChanged += (s, e) => { UpdateCount(); Schedule(); };
             linkTable.Controls.Add(MakeLabel("링크나 글자를 입력하세요"));
             linkTable.Controls.Add(_txtContent);
@@ -107,16 +110,16 @@ namespace QrBarogagi
             linkTable.Controls.Add(_lblCount);
             _linkGroup.Controls.Add(linkTable);
             // 두 입력칸(링크/와이파이)을 한 칸에 겹쳐 두고 하나만 보이게 한다 (숨긴 쪽은 자리를 차지하지 않음)
-            var groupHost = new Panel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = Padding.Empty, BackColor = Color.White };
+            var groupHost = new Panel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Margin = Padding.Empty, BackColor = Theme.Background };
             groupHost.Controls.Add(_linkGroup);
             AddRow(left, groupHost);
 
             // 와이파이 입력
-            _wifiGroup = new Panel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Top, Margin = Padding.Empty, BackColor = Color.White, Visible = false };
+            _wifiGroup = new Panel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Dock = DockStyle.Top, Margin = Padding.Empty, BackColor = Theme.Background, Visible = false };
             var wifiTable = MakeStack();
             _txtSsid = MakeTextBox();
             _txtPass = MakeTextBox();
-            _cmbSecurity = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = Theme.Body, Dock = DockStyle.Top, Margin = new Padding(0, 4, 0, 4), FlatStyle = FlatStyle.Flat };
+            _cmbSecurity = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = Theme.Body, Dock = DockStyle.Top, Margin = new Padding(0, 4, 0, 4), FlatStyle = FlatStyle.Flat, BackColor = Theme.SurfaceHigh, ForeColor = Theme.TextMain };
             _cmbSecurity.Items.AddRange(SecurityNames);
             _cmbSecurity.SelectedIndex = 0;
             _cmbSecurity.SelectedIndexChanged += (s, e) => { _txtPass.Enabled = _cmbSecurity.SelectedIndex != 2; Schedule(); };
@@ -143,7 +146,7 @@ namespace QrBarogagi
             AddRow(left, captionTable);
 
             // 크기
-            var sizeRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true, Margin = new Padding(0, 12, 0, 0), BackColor = Color.White };
+            var sizeRow = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true, Margin = new Padding(0, 12, 0, 0), BackColor = Theme.Background };
             var sizeLabel = MakeLabel("크기");
             sizeLabel.Margin = new Padding(0, 6, 14, 0);
             _rbSmall = MakeRadio("작게 (256px · 화면·메신저용)", false);
@@ -157,7 +160,7 @@ namespace QrBarogagi
             AddRow(left, sizeRow);
 
             // 버튼
-            var buttons = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true, Margin = new Padding(0, 16, 0, 0), BackColor = Color.White };
+            var buttons = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = true, Margin = new Padding(0, 16, 0, 0), BackColor = Theme.Background };
             _btnCopy = Theme.MakeButton("이미지로 복사", true);
             _btnCopy.Click += (s, e) => CopyImage();
             _btnSave = Theme.MakeButton("PNG로 저장", false);
@@ -173,8 +176,8 @@ namespace QrBarogagi
             {
                 AutoSize = true,
                 Font = Theme.BodyBold,
-                ForeColor = Theme.Accent,
-                BackColor = Color.White,
+                ForeColor = Theme.Success,
+                BackColor = Theme.Background,
                 Margin = new Padding(0, 14, 0, 0),
                 Anchor = AnchorStyles.Left | AnchorStyles.Right,
             };
@@ -188,17 +191,27 @@ namespace QrBarogagi
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 ColumnCount = 1,
-                BackColor = Color.White,
+                BackColor = Theme.Background,
                 Margin = Padding.Empty,
                 Anchor = AnchorStyles.Top,
             };
-            var frame = new Panel { Size = new Size(336, 336), BackColor = Color.White, Padding = new Padding(1), Margin = new Padding(0, 4, 0, 6) };
+            // 미리보기 틀: 둥근 카드 안에 QR을 띄운다 (QR 그림 자체는 인쇄용이라 흰 바탕 그대로)
+            var frame = new CanvasPanel { Size = new Size(336, 336), BackColor = Theme.Surface, Padding = new Padding(14), Margin = new Padding(0, 4, 0, 6) };
             frame.Paint += (s, e) =>
             {
+                var g = e.Graphics;
+                g.Clear(Theme.Background);
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                var r = new RectangleF(0.5f, 0.5f, frame.Width - 1.5f, frame.Height - 1.5f);
+                using (var path = Theme.RoundedRect(r, Theme.CardRadius + 2))
+                using (var brush = new SolidBrush(Theme.Surface))
                 using (var pen = new Pen(Theme.Border))
-                    e.Graphics.DrawRectangle(pen, 0, 0, frame.Width - 1, frame.Height - 1);
+                {
+                    g.FillPath(brush, path);
+                    g.DrawPath(pen, path);
+                }
             };
-            _preview = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Color.White };
+            _preview = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom, BackColor = Theme.Surface };
             frame.Controls.Add(_preview);
             right.Controls.Add(MakeLabel("미리보기"));
             right.Controls.Add(frame);
@@ -223,7 +236,7 @@ namespace QrBarogagi
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 ColumnCount = 1,
                 Dock = DockStyle.Top,
-                BackColor = Color.White,
+                BackColor = Theme.Background,
                 Margin = Padding.Empty,
             };
             t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
@@ -237,17 +250,17 @@ namespace QrBarogagi
 
         private static Label MakeLabel(string text)
         {
-            return new Label { AutoSize = true, Text = text, Font = Theme.BodyBold, ForeColor = Theme.TextMain, BackColor = Color.White, Margin = new Padding(0, 6, 0, 0) };
+            return new Label { AutoSize = true, Text = text, Font = Theme.BodyBold, ForeColor = Theme.TextMain, BackColor = Theme.Background, Margin = new Padding(0, 6, 0, 0) };
         }
 
         private static Label MakeMuted(string text)
         {
-            return new Label { AutoSize = true, Text = text, Font = Theme.Small, ForeColor = Theme.TextMuted, BackColor = Color.White, Margin = new Padding(0, 2, 0, 0) };
+            return new Label { AutoSize = true, Text = text, Font = Theme.Small, ForeColor = Theme.TextMuted, BackColor = Theme.Background, Margin = new Padding(0, 2, 0, 0) };
         }
 
         private static TextBox MakeTextBox()
         {
-            return new TextBox { Font = Theme.Content, BorderStyle = BorderStyle.FixedSingle, Dock = DockStyle.Top, Margin = new Padding(0, 4, 0, 4) };
+            return new TextBox { Font = Theme.Content, BorderStyle = BorderStyle.FixedSingle, BackColor = Theme.SurfaceHigh, ForeColor = Theme.TextMain, Dock = DockStyle.Top, Margin = new Padding(0, 4, 0, 4) };
         }
 
         private static RadioButton MakeRadio(string text, bool isChecked)
@@ -259,7 +272,7 @@ namespace QrBarogagi
                 AutoSize = true,
                 Font = Theme.Body,
                 ForeColor = Theme.TextMain,
-                BackColor = Color.White,
+                BackColor = Theme.Background,
                 Margin = new Padding(0, 2, 18, 2),
                 Cursor = Cursors.Hand,
             };
@@ -375,12 +388,12 @@ namespace QrBarogagi
             _lblSizeInfo.Text = "실제 크기: " + image.Width + " × " + image.Height + " px";
             if (verified)
             {
-                _lblStatus.ForeColor = Theme.Accent;
+                _lblStatus.ForeColor = Theme.Success;
                 _lblStatus.Text = "✔ 정상 작동 확인\n만든 QR을 다시 읽어 보니 입력한 내용과 같아요.";
             }
             else
             {
-                _lblStatus.ForeColor = Theme.TextMain;
+                _lblStatus.ForeColor = Theme.WarnText;
                 _lblStatus.Text = "⚠ 만든 QR을 다시 읽지 못했어요. 내용을 조금 줄이거나 크기를 키워 보세요.";
             }
         }
@@ -421,7 +434,7 @@ namespace QrBarogagi
                 try
                 {
                     File.WriteAllBytes(dlg.FileName, QrMaker.ToPng(_current));
-                    _lblStatus.ForeColor = Theme.Accent;
+                    _lblStatus.ForeColor = Theme.Success;
                     _lblStatus.Text = "✔ 저장했어요: " + Path.GetFileName(dlg.FileName);
                 }
                 catch (Exception ex)

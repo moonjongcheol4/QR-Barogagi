@@ -17,9 +17,9 @@
     <Description>QR 코드 이미지에서 링크를 읽어 바로 열어 주는 프로그램</Description>
     <Company>moonjongcheol4</Company>
     <Copyright>MIT License</Copyright>
-    <Version>1.1.1</Version>
-    <FileVersion>1.1.1.0</FileVersion>
-    <AssemblyVersion>1.1.1.0</AssemblyVersion>
+    <Version>1.2.0</Version>
+    <FileVersion>1.2.0.0</FileVersion>
+    <AssemblyVersion>1.2.0.0</AssemblyVersion>
 
     <!-- 작은 exe 하나로 만들기 위한 설정 -->
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>

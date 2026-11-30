@@ -40,7 +40,7 @@ namespace QrBarogagi
             Text = "QR 바로 가기";
             Font = Theme.Body;
             ForeColor = Theme.TextMain;
-            BackColor = Color.White;
+            BackColor = Theme.Background;
             AutoScaleMode = AutoScaleMode.Dpi;
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(820, 660);
@@ -72,7 +72,7 @@ namespace QrBarogagi
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
                 RowCount = 2,
-                BackColor = Color.White,
+                BackColor = Theme.Background,
                 Margin = Padding.Empty,
             };
             shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
@@ -88,7 +88,7 @@ namespace QrBarogagi
                 WrapContents = false,
                 Padding = new Padding(18, 12, 18, 0),
                 Margin = Padding.Empty,
-                BackColor = Color.White,
+                BackColor = Theme.Background,
             };
             _tabRead = MakeTabButton("QR 읽기");
             _tabMake = MakeTabButton("QR 만들기");
@@ -98,10 +98,10 @@ namespace QrBarogagi
             tabBar.Controls.Add(_tabMake);
             shell.Controls.Add(tabBar, 0, 0);
 
-            var content = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Margin = Padding.Empty };
+            var content = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Background, Margin = Padding.Empty };
             shell.Controls.Add(content, 0, 1);
 
-            _readerPage = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
+            _readerPage = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Background };
             _makerPage = new MakerPanel { Dock = DockStyle.Fill, Visible = false };
             content.Controls.Add(_readerPage);
             content.Controls.Add(_makerPage);
@@ -113,7 +113,7 @@ namespace QrBarogagi
                 ColumnCount = 1,
                 RowCount = 5,
                 Padding = new Padding(18, 12, 18, 10),
-                BackColor = Color.White,
+                BackColor = Theme.Background,
             };
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             root.RowStyles.Add(new RowStyle(SizeType.Absolute, 170f));   // 입력 영역
@@ -129,7 +129,7 @@ namespace QrBarogagi
             {
                 Dock = DockStyle.Fill,
                 Margin = new Padding(0, 0, 0, 12),
-                BackColor = Color.White,
+                BackColor = Theme.Background,
                 Cursor = Cursors.Hand,
             };
             _dropZone.Paint += DropZone_Paint;
@@ -141,7 +141,7 @@ namespace QrBarogagi
                 AutoSize = true,
                 Text = "여기에 QR 사진을 끌어다 놓거나  Ctrl+V 로 붙여넣으세요",
                 Font = Theme.Title,
-                ForeColor = Theme.Accent,
+                ForeColor = Theme.AccentText,
                 BackColor = Color.Transparent,
                 TextAlign = ContentAlignment.MiddleCenter,
                 Cursor = Cursors.Hand,
@@ -170,7 +170,7 @@ namespace QrBarogagi
                 AutoSize = true,
                 ColumnCount = 2,
                 Margin = new Padding(0, 0, 0, 14),
-                BackColor = Color.White,
+                BackColor = Theme.Background,
             };
             buttonRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             buttonRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -179,7 +179,7 @@ namespace QrBarogagi
             {
                 AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 FlowDirection = FlowDirection.LeftToRight, WrapContents = true,
-                Margin = Padding.Empty, BackColor = Color.White,
+                Margin = Padding.Empty, BackColor = Theme.Background,
             };
             _btnFile = Theme.MakeButton("파일 선택…", true);
             _btnFile.Click += (s, e) => ChooseFiles();
@@ -214,12 +214,13 @@ namespace QrBarogagi
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false,
                 AutoScroll = true,
-                BackColor = Color.White,
+                BackColor = Theme.Background,
                 Margin = new Padding(0, 0, 0, 8),
                 Padding = new Padding(0, 0, 0, 0),
             };
             // ClientSizeChanged 대신 Resize를 쓴다: 스크롤바가 생겼다 사라졌다 하며 서로를 되부르는 무한 반복을 막기 위해
             _resultsPanel.Resize += (s, e) => ResizeCards();
+            Theme.UseDarkScrollBars(_resultsPanel);
             _emptyLabel = new Label
             {
                 AutoSize = true,
@@ -238,7 +239,7 @@ namespace QrBarogagi
                 AutoSize = true,
                 ColumnCount = 3,
                 Margin = Padding.Empty,
-                BackColor = Color.White,
+                BackColor = Theme.Background,
             };
             statusRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             statusRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -301,24 +302,26 @@ namespace QrBarogagi
             if (_privacyLabel != null) _privacyLabel.Visible = ClientSize.Width >= 800;
         }
 
-        private static Button MakeTabButton(string text)
+        private static RoundButton MakeTabButton(string text)
         {
-            var b = new Button
+            return new RoundButton
             {
                 Text = text,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 Padding = new Padding(22, 8, 22, 8),
                 MinimumSize = new Size(170, 46),
-                FlatStyle = FlatStyle.Flat,
                 Font = Theme.Header,
-                Cursor = Cursors.Hand,
-                UseVisualStyleBackColor = false,
+                Radius = 12,
                 Margin = new Padding(0, 0, 8, 0),
                 TabStop = false,
             };
-            b.FlatAppearance.BorderSize = 1;
-            return b;
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Theme.UseDarkTitleBar(this);
         }
 
         private void SelectTab(int index)
@@ -339,49 +342,23 @@ namespace QrBarogagi
 
         private static void StyleTab(Button b, bool selected)
         {
-            if (selected)
-            {
-                b.BackColor = Theme.Accent;
-                b.ForeColor = Color.White;
-                b.FlatAppearance.BorderColor = Theme.Accent;
-                b.FlatAppearance.MouseOverBackColor = Theme.Accent;
-                b.FlatAppearance.MouseDownBackColor = Theme.Accent;
-            }
-            else
-            {
-                b.BackColor = Color.White;
-                b.ForeColor = Theme.Accent;
-                b.FlatAppearance.BorderColor = Theme.AccentBorder;
-                b.FlatAppearance.MouseOverBackColor = Theme.AccentLight;
-                b.FlatAppearance.MouseDownBackColor = Theme.AccentHover;
-            }
+            var rb = b as RoundButton;
+            if (rb != null) rb.Selected = selected;
         }
 
         private void DropZone_Paint(object sender, PaintEventArgs e)
         {
             var g = e.Graphics;
+            g.Clear(Theme.Background);
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            var r = _dropZone.ClientRectangle;
-            r.Inflate(-2, -2);
-            using (var path = RoundedRect(r, 14))
-            using (var brush = new SolidBrush(_dragOver ? Theme.AccentHover : Theme.AccentLight))
+            var r = new RectangleF(1.5f, 1.5f, _dropZone.ClientSize.Width - 3.5f, _dropZone.ClientSize.Height - 3.5f);
+            using (var path = Theme.RoundedRect(r, Theme.CardRadius + 2))
+            using (var brush = new SolidBrush(_dragOver ? Theme.AccentLight : Theme.Surface))
             using (var pen = new Pen(_dragOver ? Theme.Accent : Theme.AccentBorder, 2f) { DashStyle = DashStyle.Dash })
             {
                 g.FillPath(brush, path);
                 g.DrawPath(pen, path);
             }
-        }
-
-        private static GraphicsPath RoundedRect(Rectangle r, int radius)
-        {
-            int d = radius * 2;
-            var path = new GraphicsPath();
-            path.AddArc(r.X, r.Y, d, d, 180, 90);
-            path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-            path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
-            path.CloseFigure();
-            return path;
         }
 
         private void CenterDropLabels()
@@ -442,7 +419,7 @@ namespace QrBarogagi
                 || e.Data.GetDataPresent("PNG"))
             {
                 e.Effect = DragDropEffects.Copy;
-                if (!_dragOver) { _dragOver = true; _dropZone.Invalidate(); }
+                if (!_dragOver) { _dragOver = true; _dropZone.Invalidate(true); }
             }
             else
             {
@@ -452,13 +429,13 @@ namespace QrBarogagi
 
         private void OnDragLeave(object sender, EventArgs e)
         {
-            if (_dragOver) { _dragOver = false; _dropZone.Invalidate(); }
+            if (_dragOver) { _dragOver = false; _dropZone.Invalidate(true); }
         }
 
         private void OnDragDrop(object sender, DragEventArgs e)
         {
             _dragOver = false;
-            _dropZone.Invalidate();
+            _dropZone.Invalidate(true);
             Activate();
             if (_activeTab != 0) SelectTab(0); // 그림을 떨어뜨리면 읽기 탭으로
 

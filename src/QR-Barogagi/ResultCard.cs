@@ -20,8 +20,8 @@ namespace QrBarogagi
 
         private ResultCard()
         {
-            BackColor = Color.White;
-            Padding = new Padding(16, 12, 16, 12);
+            BackColor = Theme.Surface;
+            Padding = new Padding(18, 14, 18, 14);
             Margin = new Padding(0, 0, 0, 10);
             DoubleBuffered = true;
             ResizeRedraw = true;
@@ -68,7 +68,7 @@ namespace QrBarogagi
             {
                 ReadOnly = true,
                 BorderStyle = BorderStyle.None,
-                BackColor = Color.White,
+                BackColor = Theme.Surface,
                 ForeColor = Theme.TextMain,
                 Font = Theme.Content,
                 DetectUrls = false,      // 자동 링크 금지: 반드시 [열기] 버튼으로만 이동
@@ -92,7 +92,7 @@ namespace QrBarogagi
             {
                 _contentBox.Select(content.HighlightStart, content.HighlightLength);
                 _contentBox.SelectionFont = Theme.ContentBold;
-                _contentBox.SelectionColor = Theme.Accent;
+                _contentBox.SelectionColor = Theme.AccentText;
                 _contentBox.Select(0, 0);
             }
             AddRow(_contentBox);
@@ -109,7 +109,7 @@ namespace QrBarogagi
                     AutoSize = true,
                     Text = "⚠ 주의 · " + string.Join("\n⚠ 주의 · ", content.Warnings),
                     Font = Theme.Body,
-                    ForeColor = Theme.TextMain,
+                    ForeColor = Theme.WarnText,
                     BackColor = Theme.WarnBack,
                     Padding = new Padding(10, 8, 10, 8),
                     Margin = new Padding(0, 8, 0, 0),
@@ -233,11 +233,20 @@ namespace QrBarogagi
             if (Height != h) Height = h;
         }
 
-        protected override void OnPaint(PaintEventArgs e)
+        // 모서리가 둥근 카드: 바깥은 창 바탕색, 안쪽은 카드색으로 칠하고 얇은 테두리를 두른다
+        protected override void OnPaintBackground(PaintEventArgs e)
         {
-            base.OnPaint(e);
+            var g = e.Graphics;
+            g.Clear(Parent != null ? Parent.BackColor : Theme.Background);
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            var r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
+            using (var path = Theme.RoundedRect(r, Theme.CardRadius))
+            using (var brush = new SolidBrush(BackColor))
             using (var pen = new Pen(Theme.Border))
-                e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+            {
+                g.FillPath(brush, path);
+                g.DrawPath(pen, path);
+            }
         }
 
         private void OpenInBrowser(Uri uri)
