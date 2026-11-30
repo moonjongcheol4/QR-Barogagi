@@ -1,0 +1,95 @@
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:00.67
+images: D:\a\QR-Barogagi\QR-Barogagi\test-images
+output: D:\a\QR-Barogagi\QR-Barogagi\build-output\smoke-shots
+   snapshot: 01_empty.png
+  PASS  빈 창: 카드 0개
+status: QR 3개를 찾았고, 1건은 찾지 못했어요.
+   card h=149 w=761 :: 링크  ·  파일 · 01_https_link.png | https://www.moe.go.kr/main.do?s=moe | 이동할 사이트: www.moe.go.kr | [열기] [복사] 
+   card h=213 w=761 :: 링크  ·  파일 · 02_short_url.png | https://bit.ly/3abcDEF | 이동할 사이트: bit.ly | ⚠ 주의 · 단축 주소예요. 실제로 어느 사이트로 가는지 미리 알 수 없어요. 믿을 수 있는 곳에서 받은 QR인지 확인한 뒤에 여세요. | [열기] [복사] 
+   card h=213 w=761 :: 링크  ·  파일 · 08_at_sign_trick.png | https://www.naver.com@evil-site.example/login | 이동할 사이트: evil-site.example | ⚠ 주의 · 주소 안에 '@'가 들어 있어요. 실제로 열리는 사이트는 'evil-site.example'입니다. 앞부분의 익숙한 이름으로 속이는 가짜 QR에 자주 쓰이는 방식이니 주의하세요. | [열기] [복사] 
+   card h=118 w=761 :: 파일 · 14_no_qr.png | QR 코드를 찾지 못했어요. | QR이 화면에 더 크게 나오도록 캡처하거나, 더 선명한 사진으로 다시 해 보세요. QR 주변에 여백이 조금 있으면 더 잘 읽혀요. | 
+  PASS  파일 4장 → 카드 4개 (실제 4)
+  PASS  상태 문구: 3개 찾음/1건 실패
+  PASS  가장 최근 묶음의 첫 파일이 맨 위
+  PASS  단축 주소 경고 표시
+  PASS  @ 속임수 경고 표시
+  PASS  QR 없는 그림 → 실패 카드
+   snapshot: 02_four_files.png
+  PASS  목록 지우기 → 카드 0개
+status: QR 5개를 찾았어요. 주소를 확인한 뒤 [열기]를 누르세요.
+   card h=196 w=761 :: 와이파이 정보  ·  파일 · 04_wifi.png | 네트워크 이름: School-Guest / 비밀번호: password1234 / 보안 방식: WPA | [복사] 
+   card h=167 w=761 :: 연락처  ·  파일 · 05_contact_vcard.png | 이름: 홍길동 / 전화: 010-1234-5678 | [복사] 
+   card h=149 w=761 :: 링크  ·  파일 · 10_two_qr_in_one.png | https://www.youtube.com/watch?v=dQw4w9WgXcQ | 이동할 사이트: www.youtube.com | [열기] [복사] 
+   card h=149 w=761 :: 링크  ·  파일 · 10_two_qr_in_one.png | https://www.google.com/maps | 이동할 사이트: www.google.com | [열기] [복사] 
+   card h=149 w=761 :: 링크  ·  파일 · 11_small_blurry.png | https://www.kice.re.kr/ | 이동할 사이트: www.kice.re.kr | [열기] [복사] 
+  PASS  파일 4장(그중 1장은 QR 2개) → 카드 5개 (실제 5)
+  PASS  와이파이: 열기 버튼 없음
+  PASS  연락처 풀어쓰기
+  PASS  링크: 열기 버튼 있음
+   snapshot: 03_mixed.png
+  PASS  좁은 창에서 카드 너비 맞춤 (625/648)
+  PASS  가로 스크롤바 없음
+   panel size={Width=648, Height=185} client={Width=631, Height=185} display={X=0,Y=0,Width=631,Height=860} hscroll vis=False max=760 large=631 vscroll vis=True scrollbarW=17
+     child ResultCard bounds={X=0,Y=0,Width=625,Height=196} visible=True margin={Left=0,Top=0,Right=0,Bottom=10} max={Width=0, Height=0}
+     child ResultCard bounds={X=0,Y=206,Width=625,Height=167} visible=True margin={Left=0,Top=0,Right=0,Bottom=10} max={Width=0, Height=0}
+     child ResultCard bounds={X=0,Y=383,Width=625,Height=149} visible=True margin={Left=0,Top=0,Right=0,Bottom=10} max={Width=0, Height=0}
+     child ResultCard bounds={X=0,Y=542,Width=625,Height=149} visible=True margin={Left=0,Top=0,Right=0,Bottom=10} max={Width=0, Height=0}
+     child ResultCard bounds={X=0,Y=701,Width=625,Height=149} visible=True margin={Left=0,Top=0,Right=0,Bottom=10} max={Width=0, Height=0}
+     child Label bounds={X=2,Y=212,Width=605,Height=0} visible=False margin={Left=2,Top=6,Right=0,Bottom=0} max={Width=625, Height=0}
+   snapshot: 04_narrow.png
+   snapshot: readme.png
+  PASS  DataObject(Bitmap)에서 그림 꺼내기
+  PASS  꺼낸 그림에서 QR 2개 인식
+  PASS  DataObject(PNG 스트림)에서 그림 꺼내기
+   (시스템 클립보드 붙여넣기 실행됨)
+status: QR 1개를 찾았어요. 주소를 확인한 뒤 [열기]를 누르세요.
+  PASS  만들기→읽기 왕복 256px: https://www.moe.go.kr/main.do?s=moe
+  PASS  만들기→읽기 왕복 512px: https://www.moe.go.kr/main.do?s=moe
+  PASS  만들기→읽기 왕복 1024px: https://www.moe.go.kr/main.do?s=moe
+  PASS  만들기→읽기 왕복 256px: 안녕하세요 선생님! 학급 안내문입니다. 11월 셋째 주 수요일 체험학습 …
+  PASS  만들기→읽기 왕복 512px: 안녕하세요 선생님! 학급 안내문입니다. 11월 셋째 주 수요일 체험학습 …
+  PASS  만들기→읽기 왕복 1024px: 안녕하세요 선생님! 학급 안내문입니다. 11월 셋째 주 수요일 체험학습 …
+  PASS  만들기→읽기 왕복 256px: https://ko.wikipedia.org/wiki/큐싱
+  PASS  만들기→읽기 왕복 512px: https://ko.wikipedia.org/wiki/큐싱
+  PASS  만들기→읽기 왕복 1024px: https://ko.wikipedia.org/wiki/큐싱
+  PASS  만들기→읽기 왕복 256px: https://example.com/very/long/path/aaaaa…
+  PASS  만들기→읽기 왕복 512px: https://example.com/very/long/path/aaaaa…
+  PASS  만들기→읽기 왕복 1024px: https://example.com/very/long/path/aaaaa…
+  PASS  만들기→읽기 왕복 256px: WIFI:T:WPA;S:School-Guest;P:password1234…
+  PASS  만들기→읽기 왕복 512px: WIFI:T:WPA;S:School-Guest;P:password1234…
+  PASS  만들기→읽기 왕복 1024px: WIFI:T:WPA;S:School-Guest;P:password1234…
+  PASS  만들기→읽기 왕복 256px: WIFI:T:WPA;S:교무실 Wi-Fi\;2층;P:p\:a\;s\,s\…
+  PASS  만들기→읽기 왕복 512px: WIFI:T:WPA;S:교무실 Wi-Fi\;2층;P:p\:a\;s\,s\…
+  PASS  만들기→읽기 왕복 1024px: WIFI:T:WPA;S:교무실 Wi-Fi\;2층;P:p\:a\;s\,s\…
+  PASS  너무 긴 내용 → 안내 문구
+  PASS  파일 이름 제안(링크)
+  PASS  파일 이름 제안(와이파이)
+  PASS  [QR 만들기] 탭 전환
+  PASS  링크 입력 → ✔ 정상 작동 확인 (✔ 정상 작동 확인
+만든 QR을 다시 읽어 보니 입력한 내용과 같아요.)
+  PASS  기본 크기 512px
+   snapshot: 06_maker_link.png
+  PASS  이미지로 복사: 클립보드에 Bitmap + PNG 형식 (True/True)
+  PASS  클립보드의 그림을 다시 읽으면 같은 링크
+  PASS  와이파이 + 설명 글 + 크게 → ✔ (✔ 정상 작동 확인
+만든 QR을 다시 읽어 보니 입력한 내용과 같아요.)
+  PASS  1024px + 설명 글 영역 (1024x1239)
+  PASS  와이파이 QR 내용 형식
+   snapshot: 07_maker_wifi.png
+  PASS  비밀번호 비우면 안내 (비밀번호를 입력하세요. 비밀번호가 없는 와이파이라면 보안 방식을 '비밀번호 없음'으로 바꾸세요.)
+  PASS  너무 긴 글자 → 안내 (내용이 너무 길어서 QR 하나에 담을 수 없어요. 글자를 줄여 주세요. (한글 약 900자, 영문 약 2,000자까지))
+  PASS  만들 수 없을 때 복사 버튼 비활성
+  PASS  [QR 읽기] 탭으로 복귀
+  PASS  탭 전환 뒤에도 QR 읽기 정상
+status: QR 코드를 찾지 못했어요. QR이 더 크게 나오도록 캡처해 보세요.
+  FAIL  화면 캡처 → 화면에 띄운 QR 인식 (ko.wikipedia.org)
+  PASS  캡처 후 창 복귀
+   snapshot: 05_after_capture.png
+
+실패 1건
+화면 그림: D:\a\QR-Barogagi\QR-Barogagi\build-output\smoke-shots
