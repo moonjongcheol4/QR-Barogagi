@@ -7,6 +7,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -33,7 +36,7 @@ jobs:
       - name: 자동 시험 (창을 띄워 기능 확인 + 화면 사진 찍기)
         shell: pwsh
         continue-on-error: true
-        run: .\tests\run-smoke.ps1
+        run: .\tests\run-smoke.ps1 *>&1 | Tee-Object -FilePath smoke-log.txt
 
       - name: 화면 사진 올리기
         if: always()
@@ -42,3 +45,18 @@ jobs:
           name: screenshots
           path: build-output/smoke-shots/
           if-no-files-found: ignore
+
+      # (임시) 디자인 확인용: 시험 결과와 화면 사진을 ci-shots 브랜치에 올린다
+      - name: 시험 결과를 ci-shots 브랜치에 올리기
+        if: always() && github.ref == 'refs/heads/design/dark-theme'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build-output/smoke-shots | Out-Null
+          Copy-Item smoke-log.txt build-output/smoke-shots/ -ErrorAction SilentlyContinue
+          Set-Location build-output/smoke-shots
+          git init -q -b ci-shots
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "smoke shots $env:GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-shots
