@@ -4,6 +4,8 @@ name: Build
 
 on:
   push:
+    branches: ["**"]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -46,3 +48,26 @@ jobs:
           path: build-output/smoke-shots/
           if-no-files-found: ignore
 
+
+  # 버전 태그(예: v1.2.0)를 올리면 Releases에 새 버전을 만들고 exe를 첨부한다
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: QR-Barogagi-exe
+          path: dist
+      - name: Releases에 새 버전 올리기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VER="${TAG#v}"
+          NOTES="docs/RELEASE-NOTES-${VER}.md"
+          TITLE="$(head -1 "$NOTES" | sed 's/^## *//')"
+          gh release create "$TAG" dist/QR-Barogagi.exe --title "$TITLE" --notes-file "$NOTES" --latest
