@@ -70,7 +70,7 @@ namespace QrBarogagi
                 BorderStyle = BorderStyle.None,
                 BackColor = Theme.Surface,
                 ForeColor = Theme.TextMain,
-                Font = Theme.Content,
+                Font = Theme.InputContent,
                 DetectUrls = false,      // 자동 링크 금지: 반드시 [열기] 버튼으로만 이동
                 ScrollBars = RichTextBoxScrollBars.None,
                 WordWrap = true,
@@ -91,7 +91,7 @@ namespace QrBarogagi
                 && content.HighlightStart + content.HighlightLength <= _contentBox.TextLength)
             {
                 _contentBox.Select(content.HighlightStart, content.HighlightLength);
-                _contentBox.SelectionFont = Theme.ContentBold;
+                _contentBox.SelectionFont = Theme.InputContentBold;
                 _contentBox.SelectionColor = Theme.AccentText;
                 _contentBox.Select(0, 0);
             }
@@ -104,7 +104,7 @@ namespace QrBarogagi
 
             if (content.Warnings.Count > 0)
             {
-                _warningLabel = new Label
+                _warningLabel = new SmoothLabel
                 {
                     AutoSize = true,
                     Text = "⚠ 주의 · " + string.Join("\n⚠ 주의 · ", content.Warnings),
@@ -146,7 +146,7 @@ namespace QrBarogagi
         private void BuildFailure(string source, string message, string hint)
         {
             AddRow(MakeMutedLabel(source));
-            var title = new Label
+            var title = new SmoothLabel
             {
                 AutoSize = true,
                 Text = message,
@@ -159,7 +159,7 @@ namespace QrBarogagi
             AddRow(title);
             if (!string.IsNullOrEmpty(hint))
             {
-                _warningLabel = new Label
+                _warningLabel = new SmoothLabel
                 {
                     AutoSize = true,
                     Text = hint,
@@ -178,7 +178,7 @@ namespace QrBarogagi
 
         private Label MakeMutedLabel(string text)
         {
-            return new Label
+            return new SmoothLabel
             {
                 AutoSize = true,
                 Text = text,
@@ -260,7 +260,7 @@ namespace QrBarogagi
             catch (Exception ex)
             {
                 MessageBox.Show(FindForm(), "브라우저를 열지 못했어요.\n\n" + ex.Message,
-                    "QR 바로 가기", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MainForm.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -281,7 +281,7 @@ namespace QrBarogagi
             catch
             {
                 MessageBox.Show(FindForm(), "지금은 복사할 수 없어요. 잠시 후 다시 눌러 보세요.",
-                    "QR 바로 가기", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MainForm.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 

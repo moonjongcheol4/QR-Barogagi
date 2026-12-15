@@ -27,7 +27,7 @@ namespace QrBarogagi
         private static void Run()
         {
             Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
+            Application.SetCompatibleTextRenderingDefault(SamTheme.On);
             Application.Run(new MainForm());
         }
 

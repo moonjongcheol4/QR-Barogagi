@@ -1,54 +1,69 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace QrBarogagi
 {
     /// <summary>
-    /// 색상과 글꼴을 한 곳에서 관리한다. 어두운 남색 바탕 + 밝은 파란색 포인트 (다크 테마).
+    /// 색상과 글꼴을 한 곳에서 관리한다. 한결과 같은 밝은 바탕 + 청록색 포인트.
     /// </summary>
     public static class Theme
     {
-        // ---- 바탕 (어두운 순서: Background < Surface < SurfaceHigh) ----
-        public static readonly Color Background = Color.FromArgb(28, 31, 42);     // #1C1F2A 창 바탕
-        public static readonly Color Surface = Color.FromArgb(37, 41, 55);        // #252937 카드·입력 영역
-        public static readonly Color SurfaceHigh = Color.FromArgb(46, 51, 67);    // #2E3343 보조 버튼·입력칸
-        public static readonly Color SurfaceHover = Color.FromArgb(56, 62, 80);   // 보조 버튼에 마우스를 올렸을 때
+        // ---- 바탕 (한결과 같은 색) ----
+        public static readonly Color Background = Hex("#F3F4F1");    // 창 바탕
+        public static readonly Color Surface = Hex("#FFFFFF");       // 카드·입력 영역
+        public static readonly Color SurfaceHigh = Hex("#E3ECEB");   // 보조 버튼
+        public static readonly Color SurfaceHover = Hex("#D5E3E2");  // 보조 버튼에 마우스를 올렸을 때
+        public static readonly Color InputBack = Hex("#FFFFFF");     // 글자 입력칸
 
-        // ---- 포인트 색 ----
-        public static readonly Color Accent = Color.FromArgb(46, 140, 255);       // #2E8CFF 주 버튼
-        public static readonly Color AccentDark = Color.FromArgb(30, 115, 225);   // 눌렀을 때
-        public static readonly Color AccentHover = Color.FromArgb(74, 157, 255);  // 마우스를 올렸을 때
-        public static readonly Color AccentText = Color.FromArgb(94, 176, 255);   // #5EB0FF 어두운 바탕 위 파란 글자
-        public static readonly Color AccentBorder = Color.FromArgb(62, 69, 88);   // #3E4558 점선 테두리
-        public static readonly Color AccentLight = Color.FromArgb(34, 52, 82);    // 끌어다 놓을 때 입력 영역 바탕
+        // ---- 포인트 색 (한결에서 QR의 색인 청록) ----
+        public static readonly Color Accent = Hex("#1F7A80");        // 주 버튼
+        public static readonly Color AccentDark = Hex("#155C61");    // 눌렀을 때
+        public static readonly Color AccentHover = Hex("#2A8C93");   // 마우스를 올렸을 때
+        public static readonly Color AccentText = Hex("#17676C");    // 밝은 바탕 위 청록 글자
+        public static readonly Color AccentBorder = Hex("#9CC3C4");  // 점선 테두리
+        public static readonly Color AccentLight = Hex("#DDEFEF");   // 끌어다 놓을 때 입력 영역 바탕
 
         // ---- 글자 ----
-        public static readonly Color TextMain = Color.FromArgb(228, 231, 240);    // #E4E7F0
-        public static readonly Color TextMuted = Color.FromArgb(150, 157, 178);   // #969DB2
-        public static readonly Color TextDisabled = Color.FromArgb(105, 111, 130);
+        public static readonly Color TextMain = Hex("#2B302E");
+        public static readonly Color TextMuted = Hex("#5F6865");
+        public static readonly Color TextDisabled = Hex("#939B98");
 
         // ---- 기타 ----
-        public static readonly Color Border = Color.FromArgb(52, 58, 75);         // 카드 테두리
-        public static readonly Color CardMuted = Color.FromArgb(33, 36, 49);      // 실패 카드 바탕
-        public static readonly Color WarnBack = Color.FromArgb(58, 48, 30);       // 주의 문구 바탕 (어두운 호박색)
-        public static readonly Color WarnText = Color.FromArgb(245, 213, 138);    // 주의 문구 글자
-        public static readonly Color Success = Color.FromArgb(94, 214, 150);      // 정상 작동 확인 (초록)
+        public static readonly Color Border = Hex("#E1E3DD");        // 카드 테두리
+        public static readonly Color CardMuted = Hex("#F9F9F7");     // 실패 카드 바탕
+        public static readonly Color WarnBack = Hex("#FCEFD9");      // 주의 문구 바탕
+        public static readonly Color WarnText = Hex("#8A4B05");      // 주의 문구 글자
+        public static readonly Color Success = Hex("#1E7A45");       // 정상 작동 확인 (초록)
+
+        private static Color Hex(string s) { return ColorTranslator.FromHtml(s); }
 
         public const int ButtonRadius = 10;
         public const int CardRadius = 14;
 
         public const string FontFamily = "Malgun Gothic";
 
-        public static Font Body = new Font(FontFamily, 11f, FontStyle.Regular, GraphicsUnit.Point);
-        public static Font BodyBold = new Font(FontFamily, 11f, FontStyle.Bold, GraphicsUnit.Point);
-        public static Font Small = new Font(FontFamily, 9.5f, FontStyle.Regular, GraphicsUnit.Point);
-        public static Font Content = new Font(FontFamily, 12.5f, FontStyle.Regular, GraphicsUnit.Point);
-        public static Font ContentBold = new Font(FontFamily, 12.5f, FontStyle.Bold, GraphicsUnit.Point);
-        public static Font Title = new Font(FontFamily, 15f, FontStyle.Bold, GraphicsUnit.Point);
-        public static Font Header = new Font(FontFamily, 12f, FontStyle.Bold, GraphicsUnit.Point);
+        // 화면 글자: 한결에서 고른 글꼴, 없으면 맑은 고딕
+        public static Font Body = Make(11f, false);
+        public static Font BodyBold = Make(11f, true);
+        public static Font Small = Make(9.5f, false);
+        public static Font Content = Make(12.5f, false);
+        public static Font ContentBold = Make(12.5f, true);
+        public static Font Title = Make(15f, true);
+        public static Font Header = Make(12f, true);
+
+        // 입력칸·목록·주소 칸: 윈도우가 직접 그려서 파일로 올린 글꼴을 못 쓴다. 늘 맑은 고딕.
+        public static Font InputBody = Plain(11f, false);
+        public static Font InputContent = Plain(12.5f, false);
+        public static Font InputContentBold = Plain(12.5f, true);
+
+        private static Font Make(float size, bool bold) { return SamTheme.Make(size, bold) ?? Plain(size, bold); }
+
+        private static Font Plain(float size, bool bold)
+        {
+            return new Font(FontFamily, size, bold ? FontStyle.Bold : FontStyle.Regular, GraphicsUnit.Point);
+        }
 
         public static Button MakeButton(string text, bool primary)
         {
@@ -79,44 +94,10 @@ namespace QrBarogagi
             path.CloseFigure();
             return path;
         }
-
-        // ================= 윈도우 다크 모드 (제목 표시줄·스크롤바) =================
-        // 윈도우 10(1809) 이상에서만 동작하고, 그보다 오래된 윈도우에서는 아무 일도 하지 않는다.
-
-        [DllImport("dwmapi.dll")]
-        private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
-
-        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
-        private static extern int SetWindowTheme(IntPtr hwnd, string appName, string idList);
-
-        /// <summary>창 제목 표시줄을 어둡게 한다.</summary>
-        public static void UseDarkTitleBar(Form form)
-        {
-            try
-            {
-                int on = 1;
-                // 20 = DWMWA_USE_IMMERSIVE_DARK_MODE (윈도우 10 20H1 이후), 19 = 그 이전 버전용 번호
-                if (DwmSetWindowAttribute(form.Handle, 20, ref on, sizeof(int)) != 0)
-                    DwmSetWindowAttribute(form.Handle, 19, ref on, sizeof(int));
-            }
-            catch { }
-        }
-
-        /// <summary>스크롤바 등 시스템이 그리는 부분을 어두운 모양으로 바꾼다.</summary>
-        public static void UseDarkScrollBars(Control c)
-        {
-            if (c == null) return;
-            EventHandler apply = (s, e) =>
-            {
-                try { SetWindowTheme(c.Handle, "DarkMode_Explorer", null); } catch { }
-            };
-            if (c.IsHandleCreated) apply(c, EventArgs.Empty);
-            c.HandleCreated += apply;
-        }
     }
 
     /// <summary>
-    /// 모서리가 둥근 버튼. 주 버튼(Primary)은 파란색, 보조 버튼은 어두운 회색.
+    /// 모서리가 둥근 버튼. 주 버튼(Primary)은 청록색, 보조 버튼은 연한 회색.
     /// 탭 머리처럼 '선택됨' 상태가 필요하면 Selected를 쓴다.
     /// </summary>
     public class RoundButton : Button
@@ -125,6 +106,7 @@ namespace QrBarogagi
 
         public RoundButton()
         {
+            UseCompatibleTextRendering = SamTheme.On;   // 글자 폭을 그리는 방식과 같게 잰다
             FlatStyle = FlatStyle.Flat;
             FlatAppearance.BorderSize = 0;
             UseVisualStyleBackColor = false;
@@ -133,14 +115,14 @@ namespace QrBarogagi
                      | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         }
 
-        /// <summary>true = 파란 주 버튼, false = 어두운 보조 버튼</summary>
+        /// <summary>true = 청록색 주 버튼, false = 연한 보조 버튼</summary>
         public bool Primary
         {
             get { return _primary; }
             set { _primary = value; Invalidate(); }
         }
 
-        /// <summary>탭 머리에서 고른 탭을 파랗게 보이게 할 때 쓴다 (Primary와 같은 모양).</summary>
+        /// <summary>탭 머리에서 고른 탭을 진하게 보이게 할 때 쓴다 (Primary와 같은 모양).</summary>
         public bool Selected
         {
             get { return _primary; }
@@ -196,6 +178,14 @@ namespace QrBarogagi
                     g.DrawPath(pen, path);
             }
 
+            if (SamTheme.On)
+            {
+                SamTheme.Smooth(g);
+                using (var brush = new SolidBrush(text))
+                using (var center = new StringFormat(StringFormatFlags.NoWrap) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                    g.DrawString(Text, Font, brush, ClientRectangle, center);
+                return;
+            }
             TextRenderer.DrawText(g, Text, Font, ClientRectangle, text,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter
                 | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);

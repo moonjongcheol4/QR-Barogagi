@@ -93,16 +93,15 @@ namespace QrBarogagi
             {
                 Multiline = true,
                 Height = 92,
-                Font = Theme.Content,
+                Font = Theme.InputContent,
                 ScrollBars = ScrollBars.Vertical,
                 AcceptsReturn = true,
                 BorderStyle = BorderStyle.FixedSingle,
-                BackColor = Theme.SurfaceHigh,
+                BackColor = Theme.InputBack,
                 ForeColor = Theme.TextMain,
                 Dock = DockStyle.Top,
                 Margin = new Padding(0, 4, 0, 4),
             };
-            Theme.UseDarkScrollBars(_txtContent);
             _txtContent.TextChanged += (s, e) => { UpdateCount(); Schedule(); };
             linkTable.Controls.Add(MakeLabel("링크나 글자를 입력하세요"));
             linkTable.Controls.Add(_txtContent);
@@ -119,7 +118,7 @@ namespace QrBarogagi
             var wifiTable = MakeStack();
             _txtSsid = MakeTextBox();
             _txtPass = MakeTextBox();
-            _cmbSecurity = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = Theme.Body, Dock = DockStyle.Top, Margin = new Padding(0, 4, 0, 4), FlatStyle = FlatStyle.Flat, BackColor = Theme.SurfaceHigh, ForeColor = Theme.TextMain };
+            _cmbSecurity = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Font = Theme.InputBody, Dock = DockStyle.Top, Margin = new Padding(0, 4, 0, 4), FlatStyle = FlatStyle.Flat, BackColor = Theme.InputBack, ForeColor = Theme.TextMain };
             _cmbSecurity.Items.AddRange(SecurityNames);
             _cmbSecurity.SelectedIndex = 0;
             _cmbSecurity.SelectedIndexChanged += (s, e) => { _txtPass.Enabled = _cmbSecurity.SelectedIndex != 2; Schedule(); };
@@ -172,7 +171,7 @@ namespace QrBarogagi
             AddRow(left, MakeMuted("복사한 뒤 한글(hwp)·PPT·카카오톡에서 Ctrl+V 하면 QR 그림이 바로 들어가요."));
 
             // 상태(자동 확인)
-            _lblStatus = new Label
+            _lblStatus = new SmoothLabel
             {
                 AutoSize = true,
                 Font = Theme.BodyBold,
@@ -250,22 +249,22 @@ namespace QrBarogagi
 
         private static Label MakeLabel(string text)
         {
-            return new Label { AutoSize = true, Text = text, Font = Theme.BodyBold, ForeColor = Theme.TextMain, BackColor = Theme.Background, Margin = new Padding(0, 6, 0, 0) };
+            return new SmoothLabel { AutoSize = true, Text = text, Font = Theme.BodyBold, ForeColor = Theme.TextMain, BackColor = Theme.Background, Margin = new Padding(0, 6, 0, 0) };
         }
 
         private static Label MakeMuted(string text)
         {
-            return new Label { AutoSize = true, Text = text, Font = Theme.Small, ForeColor = Theme.TextMuted, BackColor = Theme.Background, Margin = new Padding(0, 2, 0, 0) };
+            return new SmoothLabel { AutoSize = true, Text = text, Font = Theme.Small, ForeColor = Theme.TextMuted, BackColor = Theme.Background, Margin = new Padding(0, 2, 0, 0) };
         }
 
         private static TextBox MakeTextBox()
         {
-            return new TextBox { Font = Theme.Content, BorderStyle = BorderStyle.FixedSingle, BackColor = Theme.SurfaceHigh, ForeColor = Theme.TextMain, Dock = DockStyle.Top, Margin = new Padding(0, 4, 0, 4) };
+            return new TextBox { Font = Theme.InputContent, BorderStyle = BorderStyle.FixedSingle, BackColor = Theme.InputBack, ForeColor = Theme.TextMain, Dock = DockStyle.Top, Margin = new Padding(0, 4, 0, 4) };
         }
 
         private static RadioButton MakeRadio(string text, bool isChecked)
         {
-            return new RadioButton
+            return new SmoothRadioButton
             {
                 Text = text,
                 Checked = isChecked,
@@ -414,7 +413,7 @@ namespace QrBarogagi
             catch
             {
                 MessageBox.Show(FindForm(), "지금은 복사할 수 없어요. 잠시 후 다시 눌러 보세요.",
-                    "QR 바로 가기", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MainForm.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
         }
 
@@ -440,7 +439,7 @@ namespace QrBarogagi
                 catch (Exception ex)
                 {
                     MessageBox.Show(FindForm(), "저장하지 못했어요.\n\n" + ex.Message,
-                        "QR 바로 가기", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MainForm.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
         }

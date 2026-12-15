@@ -21,6 +21,9 @@ namespace QrBarogagi
             public string Error;
         }
 
+        /// <summary>창과 안내 창에 보이는 이름. 바꿀 때는 여기와 csproj의 Product·AssemblyTitle을 고친다.</summary>
+        public const string AppTitle = "QR";
+
         private Panel _dropZone;
         private Label _dropMain, _dropSub;
         private Button _btnFile, _btnScreen, _btnClear;
@@ -37,7 +40,7 @@ namespace QrBarogagi
 
         public MainForm()
         {
-            Text = "QR 바로 가기";
+            Text = AppTitle + " · 읽기와 만들기";
             Font = Theme.Body;
             ForeColor = Theme.TextMain;
             BackColor = Theme.Background;
@@ -48,7 +51,9 @@ namespace QrBarogagi
             KeyPreview = true;
             AllowDrop = true;
             DoubleBuffered = true;
-            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+            try { Icon = SamTheme.LoadIcon("qr") ?? Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+
+            try { if (Icon != null) using (var big = new Icon(Icon, 256, 256)) _dropIcon = big.ToBitmap(); } catch { }
 
             BuildUi();
             HookDragDrop(this);
@@ -136,7 +141,7 @@ namespace QrBarogagi
             _dropZone.Resize += (s, e) => CenterDropLabels();
             _dropZone.Click += (s, e) => ChooseFiles();
 
-            _dropMain = new Label
+            _dropMain = new SmoothLabel
             {
                 AutoSize = true,
                 Text = "여기에 QR 사진을 끌어다 놓거나  Ctrl+V 로 붙여넣으세요",
@@ -146,7 +151,7 @@ namespace QrBarogagi
                 TextAlign = ContentAlignment.MiddleCenter,
                 Cursor = Cursors.Hand,
             };
-            _dropSub = new Label
+            _dropSub = new SmoothLabel
             {
                 AutoSize = true,
                 Text = "화면 캡처: 키보드에서 Win + Shift + S 를 누른 뒤 QR 부분을 드래그하고, 이 창에서 Ctrl + V\n"
@@ -197,7 +202,7 @@ namespace QrBarogagi
             root.Controls.Add(buttonRow, 0, 1);
 
             // --- 결과 제목 ---
-            _resultsHeader = new Label
+            _resultsHeader = new SmoothLabel
             {
                 AutoSize = true,
                 Text = "인식 결과",
@@ -220,8 +225,7 @@ namespace QrBarogagi
             };
             // ClientSizeChanged 대신 Resize를 쓴다: 스크롤바가 생겼다 사라졌다 하며 서로를 되부르는 무한 반복을 막기 위해
             _resultsPanel.Resize += (s, e) => ResizeCards();
-            Theme.UseDarkScrollBars(_resultsPanel);
-            _emptyLabel = new Label
+            _emptyLabel = new SmoothLabel
             {
                 AutoSize = true,
                 Text = "아직 인식한 QR이 없어요.\n인식한 주소는 자동으로 열리지 않아요. 주소를 확인한 뒤 [열기] 버튼을 눌러야 이동해요.",
@@ -244,7 +248,7 @@ namespace QrBarogagi
             statusRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             statusRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             statusRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            _statusLabel = new Label
+            _statusLabel = new SmoothLabel
             {
                 AutoSize = false,
                 AutoEllipsis = true,
@@ -255,7 +259,7 @@ namespace QrBarogagi
                 Margin = new Padding(0, 4, 0, 0),
                 Dock = DockStyle.Fill,
             };
-            _privacyLabel = new Label
+            _privacyLabel = new SmoothLabel
             {
                 AutoSize = true,
                 Text = "인터넷 없이 동작하며, 사진과 링크를 어디에도 저장·전송하지 않아요.",
@@ -264,7 +268,7 @@ namespace QrBarogagi
                 Margin = new Padding(12, 4, 0, 0),
                 Anchor = AnchorStyles.Right,
             };
-            var versionLabel = new Label
+            var versionLabel = new SmoothLabel
             {
                 AutoSize = true,
                 Text = "v" + AppVersion,
@@ -318,12 +322,6 @@ namespace QrBarogagi
             };
         }
 
-        protected override void OnHandleCreated(EventArgs e)
-        {
-            base.OnHandleCreated(e);
-            Theme.UseDarkTitleBar(this);
-        }
-
         private void SelectTab(int index)
         {
             _activeTab = index;
@@ -359,7 +357,12 @@ namespace QrBarogagi
                 g.FillPath(brush, path);
                 g.DrawPath(pen, path);
             }
+            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+            if (_dropIcon != null) g.DrawImage(_dropIcon, _dropIconBox);
         }
+
+        private Bitmap _dropIcon;          // 입력 영역 위쪽의 QR 그림
+        private Rectangle _dropIconBox;
 
         private void CenterDropLabels()
         {
@@ -367,10 +370,13 @@ namespace QrBarogagi
             int w = _dropZone.ClientSize.Width, h = _dropZone.ClientSize.Height;
             _dropMain.MaximumSize = new Size(w - 40, 0);
             _dropSub.MaximumSize = new Size(w - 40, 0);
-            int total = _dropMain.Height + 10 + _dropSub.Height;
+            int icon = _dropIcon == null ? 0 : LogicalToDeviceUnits(44);
+            int total = icon + (icon > 0 ? 8 : 0) + _dropMain.Height + 6 + _dropSub.Height;
             int top = Math.Max(8, (h - total) / 2);
+            _dropIconBox = new Rectangle((w - icon) / 2, top, icon, icon);
+            if (icon > 0) top += icon + 8;
             _dropMain.Location = new Point((w - _dropMain.Width) / 2, top);
-            _dropSub.Location = new Point((w - _dropSub.Width) / 2, top + _dropMain.Height + 10);
+            _dropSub.Location = new Point((w - _dropSub.Width) / 2, top + _dropMain.Height + 6);
         }
 
         protected override void OnShown(EventArgs e)
