@@ -17,7 +17,7 @@ namespace QrBarogagi
         private TextBox _txtContent, _txtSsid, _txtPass, _txtCaption;
         private ComboBox _cmbSecurity;
         private RadioButton _rbSmall, _rbMedium, _rbLarge;
-        private Button _btnCopy, _btnSave;
+        private Button _btnCopy, _btnSave, _btnFloat;
         private Label _lblStatus, _lblSizeInfo, _lblCount;
         private PictureBox _preview;
         private Timer _debounce, _feedback;
@@ -168,19 +168,9 @@ namespace QrBarogagi
             buttons.Controls.Add(_btnSave);
             AddRow(left, buttons);
 
-            AddRow(left, MakeMuted("복사한 뒤 한글(hwp)·PPT·카카오톡에서 Ctrl+V 하면 QR 그림이 바로 들어가요."));
-
-            // 상태(자동 확인)
-            _lblStatus = new SmoothLabel
-            {
-                AutoSize = true,
-                Font = Theme.BodyBold,
-                ForeColor = Theme.Success,
-                BackColor = Theme.Background,
-                Margin = new Padding(0, 14, 0, 0),
-                Anchor = AnchorStyles.Left | AnchorStyles.Right,
-            };
-            AddRow(left, _lblStatus);
+            var copyHint = MakeMuted("복사한 뒤 한글(hwp)·PPT·카카오톡에서 Ctrl+V 하면 QR 그림이 바로 들어가요.");
+            AddRow(left, copyHint);
+            copyHint.Anchor |= AnchorStyles.Top;   // 마지막 줄이라 남는 공간 가운데로 밀리지 않게
 
             left.Resize += (s, e) => ConstrainLabels(left, left.ClientSize.Width - 4);
 
@@ -216,6 +206,27 @@ namespace QrBarogagi
             right.Controls.Add(frame);
             _lblSizeInfo = MakeMuted("");
             right.Controls.Add(_lblSizeInfo);
+
+            // 저장하지 않고 바로 보여 주기
+            _btnFloat = Theme.MakeButton("화면에 띄우기", true);
+            _btnFloat.Margin = new Padding(0, 10, 0, 4);
+            _btnFloat.Anchor = AnchorStyles.Left | AnchorStyles.Right;
+            _btnFloat.Click += (s, e) => FloatImage();
+            right.Controls.Add(_btnFloat);
+            right.Controls.Add(MakeMuted("끌어서 옮기기 · 휠로 크기 조절 · 더블클릭하면 사라져요"));
+
+            // 상태(자동 확인). 왼쪽 맨 아래에 두면 창이 작을 때 잘려서 미리보기 아래에 둔다.
+            _lblStatus = new SmoothLabel
+            {
+                AutoSize = true,
+                Font = Theme.BodyBold,
+                ForeColor = Theme.Success,
+                BackColor = Theme.Background,
+                Margin = new Padding(0, 10, 0, 0),
+            };
+            right.Controls.Add(_lblStatus);
+            frame.SizeChanged += (s, e) => ConstrainLabels(right, frame.Width);
+            ConstrainLabels(right, frame.Width);
             root.Controls.Add(right, 1, 0);
         }
 
@@ -375,6 +386,7 @@ namespace QrBarogagi
             bool ok = image != null;
             _btnCopy.Enabled = ok;
             _btnSave.Enabled = ok;
+            _btnFloat.Enabled = ok;
 
             if (!ok)
             {
@@ -415,6 +427,15 @@ namespace QrBarogagi
                 MessageBox.Show(FindForm(), "지금은 복사할 수 없어요. 잠시 후 다시 눌러 보세요.",
                     MainForm.AppTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
+        }
+
+        /// <summary>저장하지 않고 화면 맨 위에 바로 띄운다.</summary>
+        private void FloatImage()
+        {
+            // 글자를 고치자마자 눌러도 옛 QR이 뜨지 않게 먼저 새로 만든다
+            if (_debounce.Enabled) { _debounce.Stop(); Regenerate(); }
+            if (_current == null) return;
+            FloatingQr.Popup(_currentContent, _txtCaption.Text, SelectedSize, Screen.FromControl(this));
         }
 
         private void SaveImage()

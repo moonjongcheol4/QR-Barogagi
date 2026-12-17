@@ -216,6 +216,21 @@ namespace QrBarogagi.SmokeTest
             });
             steps.Enqueue(() =>
             {
+                // 화면에 띄우기: 같은 QR은 하나만, 더블클릭하면 사라짐
+                Func<List<Form>> floats = () => Application.OpenForms.Cast<Form>().Where(f => f is FloatingQr).ToList();
+                var btn = (Button)mk("_btnFloat");
+                btn.PerformClick();
+                btn.PerformClick();
+                var list = floats();
+                Report(list.Count == 1, "화면에 띄우기: 같은 QR은 하나만 (실제 " + list.Count + ")");
+                if (list.Count == 0) return;
+                Report(list[0].TopMost && list[0].Width == list[0].Height, "띄운 QR: 맨 위 + 정사각형 " + list[0].Size);
+                typeof(FloatingQr).GetMethod("OnMouseDoubleClick", Priv).Invoke(list[0], new object[] { new MouseEventArgs(MouseButtons.Left, 2, 10, 10, 0) });
+                Report(floats().Count == 0, "띄운 QR: 더블클릭하면 사라짐");
+                Report(form.Visible, "띄운 QR을 닫아도 본 창은 그대로");
+            });
+            steps.Enqueue(() =>
+            {
                 ((RadioButton)mk("_rbWifi")).Checked = true;
                 ((TextBox)mk("_txtSsid")).Text = "School-Guest";
                 ((TextBox)mk("_txtPass")).Text = "password1234";

@@ -28,7 +28,21 @@ namespace QrBarogagi
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(SamTheme.On);
-            Application.Run(new MainForm());
+            Application.Run(new QrContext(new MainForm()));
+        }
+
+        /// <summary>창을 닫아도 띄워 둔 QR이 있으면 남겨 두고, 마지막 QR이 사라질 때 프로그램을 끝낸다.</summary>
+        private class QrContext : ApplicationContext
+        {
+            public QrContext(Form main) : base(main) { }
+
+            protected override void OnMainFormClosed(object sender, EventArgs e)
+            {
+                // 남은 QR에게 주인 자리를 넘긴다. 그 QR이 닫히면 다시 여기로 온다.
+                var next = FloatingQr.AnyOpen(sender);
+                if (next != null) MainForm = next;
+                else base.OnMainFormClosed(sender, e);
+            }
         }
 
         private static Assembly ResolveEmbeddedAssembly(object sender, ResolveEventArgs args)
