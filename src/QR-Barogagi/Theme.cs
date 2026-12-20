@@ -20,7 +20,7 @@ namespace QrBarogagi
         // ---- 포인트 색 (한결에서 QR의 색인 청록) ----
         public static readonly Color Accent = Hex("#1F7A80");        // 주 버튼
         public static readonly Color AccentDark = Hex("#155C61");    // 눌렀을 때
-        public static readonly Color AccentHover = Hex("#2A8C93");   // 마우스를 올렸을 때
+        public static readonly Color AccentHover = Hex("#1A7076");   // 마우스를 올렸을 때 (흰 글자 대비 5.8:1)
         public static readonly Color AccentText = Hex("#17676C");    // 밝은 바탕 위 청록 글자
         public static readonly Color AccentBorder = Hex("#9CC3C4");  // 점선 테두리
         public static readonly Color AccentLight = Hex("#DDEFEF");   // 끌어다 놓을 때 입력 영역 바탕
