@@ -58,6 +58,7 @@ namespace QrBarogagi
             BuildUi();
             HookDragDrop(this);
             UpdateEmptyState();
+            Smooth.Apply(this);   // 깜빡임·버벅임 줄이기
             SetStatus("준비됐어요. QR 사진을 끌어다 놓거나 Ctrl+V로 붙여넣으세요.");
         }
 
@@ -325,9 +326,12 @@ namespace QrBarogagi
         private void SelectTab(int index)
         {
             _activeTab = index;
-            _readerPage.Visible = index == 0;
-            _makerPage.Visible = index == 1;
-            UpdateTabStyles();
+            Smooth.Freeze(this, () =>   // 반쯤 그려진 화면이 보이지 않게 한 번에 바꾼다
+            {
+                _readerPage.Visible = index == 0;
+                _makerPage.Visible = index == 1;
+                UpdateTabStyles();
+            });
             if (index == 1) _makerPage.FocusInput();
             else ActiveControl = null;
         }
@@ -701,12 +705,15 @@ namespace QrBarogagi
 
         private void AddCard(ResultCard card, int index)
         {
-            _resultsPanel.SuspendLayout();
-            card.Width = CardWidth();
-            _resultsPanel.Controls.Add(card);
-            _resultsPanel.Controls.SetChildIndex(card, index);
-            _resultsPanel.ResumeLayout();
-            _resultsPanel.AutoScrollPosition = new Point(0, 0);
+            Smooth.Freeze(_resultsPanel, () =>
+            {
+                _resultsPanel.SuspendLayout();
+                card.Width = CardWidth();
+                _resultsPanel.Controls.Add(card);
+                _resultsPanel.Controls.SetChildIndex(card, index);
+                _resultsPanel.ResumeLayout();
+                _resultsPanel.AutoScrollPosition = new Point(0, 0);
+            });
             UpdateEmptyState();
         }
 
@@ -742,11 +749,14 @@ namespace QrBarogagi
         {
             if (_resultsPanel == null || _resultsPanel.IsDisposed) return;
             var pos = _resultsPanel.AutoScrollPosition;
-            _resultsPanel.SuspendLayout();
-            _resultsPanel.AutoScroll = false;
-            _resultsPanel.AutoScroll = true;
-            _resultsPanel.ResumeLayout(true);
-            _resultsPanel.AutoScrollPosition = new Point(-pos.X, -pos.Y);
+            Smooth.Freeze(_resultsPanel, () =>   // 스크롤을 다시 계산하는 동안 깜빡이지 않게
+            {
+                _resultsPanel.SuspendLayout();
+                _resultsPanel.AutoScroll = false;
+                _resultsPanel.AutoScroll = true;
+                _resultsPanel.ResumeLayout(true);
+                _resultsPanel.AutoScrollPosition = new Point(-pos.X, -pos.Y);
+            });
         }
 
         private void ClearResults()

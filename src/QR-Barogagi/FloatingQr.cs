@@ -32,6 +32,16 @@ namespace QrBarogagi
         private bool _dragging;
         private Point _dragStart, _formStart;
 
+        // ---- 부드러운 크기 바꾸기 ----
+        // 휠을 굴리면 '목표 너비'만 바꾸고, 창은 1초에 60번쯤 조금씩 그 너비로 다가간다.
+        // 움직이는 동안은 가볍게(빠른 방식으로) 그리고, 멈추면 한 번만 선명하게 다시 그려 둔다.
+        private readonly Timer _anim = new Timer { Interval = 15 };
+        private double _targetWidth;
+        private double _wheelRest;          // 터치패드처럼 휠이 잘게 들어올 때 모아 두는 값
+        private Bitmap _sharp;              // 지금 크기로 미리 선명하게 그려 둔 그림
+        private PointF _center;             // 크기를 바꾸는 동안 지킬 가운데 (조금씩 옆으로 밀리지 않게)
+        private bool Animating => _anim.Enabled;
+
         /// <summary>QR을 띄운다. 같은 QR이 이미 떠 있으면 새로 만들지 않고 그것을 앞으로 가져온다.</summary>
         /// <param name="width">처음 보여 줄 너비(px). 화면보다 크면 화면에 맞게 줄인다.</param>
         /// <param name="screen">띄울 모니터</param>
@@ -84,6 +94,8 @@ namespace QrBarogagi
 
             _menu = BuildMenu();
             ContextMenuStrip = _menu;
+            _targetWidth = Width;
+            _anim.Tick += (s, e) => StepAnimation();
         }
 
         // 흰 문서 위에서도 구분되게 윈도우 기본 그림자를 붙인다
@@ -108,20 +120,56 @@ namespace QrBarogagi
             return new Size(w, (int)Math.Round(w * ratio));
         }
 
-        /// <summary>가운데를 그대로 둔 채 크기를 바꾼다. 화면 밖으로 밀려나지 않게 한다.</summary>
+        /// <summary>가운데를 그대로 둔 채 그 너비로 부드럽게 바꾼다.</summary>
         private void SetWidth(int width)
+        {
+            _targetWidth = FitSize(width, Screen.FromControl(this).WorkingArea).Width;
+            if (!_anim.Enabled) _center = new PointF(Left + Width / 2f, Top + Height / 2f);
+            if (!SystemInformation.UIEffectsEnabled) { ApplyWidth((int)_targetWidth); Settle(); return; }   // 윈도우 '애니메이션 효과'를 끈 컴퓨터는 바로
+            if (!_anim.Enabled) _anim.Start();
+        }
+
+        /// <summary>목표 너비를 한 번에 steps칸 바꾼다. 움직이는 중이면 그 목표에서 이어서 바꾼다(끊기지 않게).</summary>
+        private void Zoom(double steps)
+        {
+            double from = Animating ? _targetWidth : Width;
+            SetWidth((int)Math.Round(from * Math.Pow(Step, steps)));
+        }
+
+        private void StepAnimation()
+        {
+            double gap = _targetWidth - Width;
+            if (Math.Abs(gap) < 1.5) { ApplyWidth((int)Math.Round(_targetWidth)); _anim.Stop(); Settle(); return; }
+            ApplyWidth((int)Math.Round(Width + gap * 0.32));   // 남은 거리의 1/3씩: 처음엔 빠르고 끝에서 부드럽게 멈춘다(튕기지 않음)
+        }
+
+        /// <summary>가운데를 그대로 둔 채 창 크기를 한 번에 바꾼다. 화면 밖으로 밀려나지 않게 한다.</summary>
+        private void ApplyWidth(int width)
         {
             var area = Screen.FromControl(this).WorkingArea;
             var size = FitSize(width, area);
             if (size == Size) return;
-            int x = Left + (Width - size.Width) / 2;
-            int y = Top + (Height - size.Height) / 2;
+            int x = (int)Math.Round(_center.X - size.Width / 2f);
+            int y = (int)Math.Round(_center.Y - size.Height / 2f);
             x = Math.Max(area.Left, Math.Min(x, area.Right - size.Width));
             y = Math.Max(area.Top, Math.Min(y, area.Bottom - size.Height));
-            Bounds = new Rectangle(x, y, size.Width, size.Height);
+            SetBounds(x, y, size.Width, size.Height);   // 위치와 크기를 한 번에 (두 번 그리지 않게)
         }
 
-        private void Zoom(int steps) { SetWidth((int)Math.Round(Width * Math.Pow(Step, steps))); }
+        /// <summary>멈춘 크기로 선명한 그림을 한 번만 만들어 둔다.</summary>
+        private void Settle()
+        {
+            if (_sharp != null && _sharp.Size == ClientSize) { Invalidate(); return; }
+            if (_sharp != null) _sharp.Dispose();
+            _sharp = new Bitmap(Math.Max(1, ClientSize.Width), Math.Max(1, ClientSize.Height));
+            using (var g = Graphics.FromImage(_sharp))
+            {
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                g.DrawImage(_image, new Rectangle(0, 0, _sharp.Width, _sharp.Height));
+            }
+            Invalidate();
+        }
 
         // 배율이 다른 모니터로 옮길 때 윈도우가 크기를 멋대로 바꾸지 않게 한다
         protected override void OnDpiChanged(DpiChangedEventArgs e) { e.Cancel = true; base.OnDpiChanged(e); }
@@ -132,6 +180,7 @@ namespace QrBarogagi
         {
             if (e.Button == MouseButtons.Left)
             {
+                if (_anim.Enabled) { _anim.Stop(); _targetWidth = Width; Settle(); }   // 크기가 바뀌는 중에 잡으면 그 자리에서 멈춘다
                 _dragging = true;
                 _dragStart = Cursor.Position;
                 _formStart = Location;
@@ -164,7 +213,12 @@ namespace QrBarogagi
         protected override void OnMouseWheel(MouseEventArgs e)
         {
             base.OnMouseWheel(e);
-            if (!_dragging && e.Delta != 0) Zoom(e.Delta > 0 ? 1 : -1);
+            if (_dragging || e.Delta == 0) return;
+            // 일반 마우스는 한 칸이 120, 터치패드는 더 잘게 온다 → 굴린 만큼만 바꾼다
+            _wheelRest += e.Delta / 120.0;
+            double use = Math.Max(-3, Math.Min(3, _wheelRest));
+            _wheelRest = 0;
+            Zoom(use);
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
@@ -202,9 +256,15 @@ namespace QrBarogagi
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
-            g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-            g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-            g.DrawImage(_image, new Rectangle(0, 0, Width, Height));
+            if (!Animating && _sharp != null && _sharp.Size == ClientSize)
+                g.DrawImageUnscaled(_sharp, 0, 0);          // 멈춰 있을 때: 미리 그려 둔 선명한 그림
+            else
+            {
+                g.InterpolationMode = Animating ? InterpolationMode.Bilinear : InterpolationMode.HighQualityBicubic;   // 움직이는 중엔 가볍게
+                g.PixelOffsetMode = PixelOffsetMode.Half;
+                g.DrawImage(_image, new Rectangle(0, 0, Width, Height));
+                if (!Animating) BeginInvoke((Action)Settle);
+            }
             using (var pen = new Pen(Theme.AccentBorder))
                 g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
         }
@@ -219,6 +279,8 @@ namespace QrBarogagi
         {
             if (disposing)
             {
+                _anim.Dispose();
+                if (_sharp != null) _sharp.Dispose();
                 if (_menu != null) _menu.Dispose();
                 if (_image != null) _image.Dispose();
             }
